@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Manual "push everything" trigger for backfilling / stress testing.
+      Runs synchronously: indexes every customer invoice and sale order (plus
+      their attachments) into Amber. Lives under Settings > Technical.
+    -->
+    <record id="action_amber_index_all_server" model="ir.actions.server">
+        <field name="name">Push all to Amber</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="state">code</field>
+        <field name="code">
+invoices = env['account.move'].action_amber_index_all()
+sales = env['sale.order'].action_amber_index_all()
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'title': 'Amber',
+        'message': 'Pushed %s document(s) to Amber.' % (invoices + sales),
+        'type': 'success',
+        'sticky': False,
+    },
+}
+        </field>
+    </record>
+
+    <menuitem id="menu_amber_index_all"
+              name="Push all to Amber"
+              parent="base.menu_custom"
+              action="action_amber_index_all_server"
+              sequence="100"/>
+</odoo>

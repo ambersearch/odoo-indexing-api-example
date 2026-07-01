@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+      Connector settings. Edit under Settings > Technical > System Parameters.
+      The token MUST be filled in by an admin (mint via
+      POST /api/dashboard/service_accounts on Amber); the connector stays
+      inert until amber_connector.url, .token and .datasource are all set.
+    -->
+    <record id="param_amber_url" model="ir.config_parameter">
+        <field name="key">amber_connector.url</field>
+        <field name="value">http://amberise:8000</field>
+    </record>
+    <record id="param_amber_token" model="ir.config_parameter">
+        <field name="key">amber_connector.token</field>
+        <field name="value"></field>
+    </record>
+    <record id="param_amber_datasource" model="ir.config_parameter">
+        <field name="key">amber_connector.datasource</field>
+        <field name="value">odoo</field>
+    </record>
+    <record id="param_amber_display_name" model="ir.config_parameter">
+        <field name="key">amber_connector.display_name</field>
+        <field name="value">Odoo</field>
+    </record>
+</odoo>
