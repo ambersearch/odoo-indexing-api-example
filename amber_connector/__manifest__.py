@@ -6,7 +6,7 @@
     "license": "LGPL-3",
     "author": "Amberoad",
     "category": "Productivity",
-    "icon": "/amber_connector/static/description/icon.svg",
+    "icon": "/amber_connector/static/description/icon.png",
     "depends": ["account", "sale"],
     "external_dependencies": {"python": ["requests"]},
     "data": [

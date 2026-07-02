@@ -10,25 +10,33 @@ ORM to index **customer invoices** and **sales orders** (plus their
 user-uploaded attachments) as they are created or edited, and also exposes a
 manual "Send to Amber" button and a bulk backfill trigger.
 
+## Repository layout
+
+This repository *is* the addon. The Odoo module lives in the `amber_connector/`
+directory (its folder name is the module's technical name, `amber_connector`).
+Point Odoo's addons path at the repository root — or copy/symlink the
+`amber_connector/` folder into an existing addons directory.
+
 ## Installation
 
-1. Place the `amber_connector` module folder in Odoo's addons path (the
-   directory Odoo scans for addons).
-2. Update the app list and install **Amber Connector** (it's a technical addon —
-   remove the "Apps" filter to see it), or via CLI:
+1. Make the module available to Odoo, either by adding this repository's root to
+   Odoo's `addons_path`, or by copying/symlinking the `amber_connector/` folder
+   into a directory that is already on the addons path.
+2. Restart Odoo so it picks up the new module.
+3. Update the app list and install **Amber Connector** (it's a technical addon —
+   remove the "Apps" filter to see it), or from the command line:
    ```bash
-   docker compose run --rm odoo odoo -d <db> -i amber_connector --stop-after-init
-   docker compose up -d odoo
+   odoo -d <db> -i amber_connector --stop-after-init
    ```
-3. Set `amber_connector.token` (and adjust `url`/`datasource`).
+4. Set `amber_connector.url` and `amber_connector.token` (and adjust
+   `datasource`/`display_name` if needed) — see [Configuration](#configuration).
 
 ### Updating
 
 - Python-only changes → restart the Odoo process.
-- XML/manifest/field changes → upgrade:
+- XML/manifest/field changes → upgrade the module:
   ```bash
-  docker compose run --rm odoo odoo -d <db> -u amber_connector --stop-after-init
-  docker compose up -d odoo
+  odoo -d <db> -u amber_connector --stop-after-init
   ```
 
 ## Configuration
@@ -38,7 +46,7 @@ inert until `url`, `token`, and `datasource` are all set):
 
 | Key | Default | Purpose |
 |---|---|---|
-| `amber_connector.url` | `http://amberise:8000` | Amber base URL, reachable **from inside the Odoo container** |
+| `amber_connector.url` | *(empty)* | Amber base URL, reachable from the Odoo server (e.g. `https://your-amber-instance`) |
 | `amber_connector.token` | *(empty)* | Amber service-account token (`POST /api/dashboard/service_accounts`) |
 | `amber_connector.datasource` | `odoo` | Target datasource slug |
 | `amber_connector.display_name` | `Odoo` | Datasource display name |
@@ -97,24 +105,20 @@ amber_connector/
 ├── views/                              # "Send to Amber" buttons
 │   ├── account_move_views.xml
 │   └── sale_order_views.xml
-└── static/description/icon.svg         # app icon
+└── static/description/icon.png         # app icon
 ```
 
 ## Troubleshooting
 
-All connector logs use the `AMBER_CONNECTOR` tag:
+All connector logs use the `AMBER_CONNECTOR` tag; filter your Odoo server log for
+it, e.g.:
 ```bash
-docker logs <odoo_container> 2>&1 | grep AMBER_CONNECTOR
+grep AMBER_CONNECTOR /var/log/odoo/odoo.log
 ```
 - `unreachable` → `amber_connector.url` wrong / network issue.
 - `HTTP 401/403` → bad/missing token.
 - `HTTP 422` → payload/contract mismatch.
 - `attachment … skipped` → filtered by mimetype/size or excluded (generated PDF).
-
-Verify documents landed (Solr-side helper, datasource `odoo`):
-```bash
-python find_docs.py odoo
-```
 
 ## Limitations / notes
 
@@ -123,5 +127,3 @@ python find_docs.py odoo
 - Deleting an invoice removes its own document; attachment documents are removed
   when the attachments themselves are unlinked (Odoo usually cascades these).
 - Targets Odoo 17/18 (`invoice_pdf_report_id`, `project.task`-style m2m, etc.).
-- Requires the backend indexing endpoints to be healthy (see the `_SafeRateLimiter`
-  fix in `public_indexing.py` for FastAPI ≥ 0.13x).
